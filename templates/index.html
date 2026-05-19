@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Library Management System</title>
+  </head>
+  <body>
+    <h1>Library Management System</h1>
+
+    <a href="/issue">Issue Book</a> | <a href="/add">Add Book</a> |
+    <a href="/return">Return Book</a>
+
+    <hr />
+
+    <table border="1" cellpadding="10">
+      <tr>
+        <th>Book ID</th>
+        <th>Title</th>
+        <th>Status</th>
+        <th>Lender</th>
+      </tr>
+
+      {% for id, book in books.items() %}
+      <tr>
+        <td>{{ id }}</td>
+        <td>{{ book.books_title }}</td>
+        <td>{{ book.Status }}</td>
+        <td>{{ book.lender_name }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </body>
+</html>

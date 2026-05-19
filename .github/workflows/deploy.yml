@@ -1,0 +1,49 @@
+name: Flask Library App CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Get Code From GitHub
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Copy Project To EC2
+      - name: Copy Files To EC2
+        uses: appleboy/scp-action@master
+
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_KEY }}
+          source: "."
+          target: "/home/ubuntu/flask-library-app"
+
+      # Step 3: Run Docker Commands In EC2
+      - name: Deploy Application
+        uses: appleboy/ssh-action@master
+
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_KEY }}
+
+          script: |
+
+            cd /home/ubuntu/flask-library-app
+
+            docker stop flask-library-container || true
+            docker rm flask-library-container || true
+
+            docker build -t flask-library-app .
+
+            docker run -d \
+              -p 5000:5000 \
+              --name flask-library-container \
+              flask-library-app
